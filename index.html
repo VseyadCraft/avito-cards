@@ -457,12 +457,6 @@
       pointer-events: none;
     }
 
-    .photo-slot.has-image .slot-change-badge {
-      opacity: 1;
-      pointer-events: auto;
-      z-index: 5;
-    }
-
     .slot-placeholder-ui {
       position: relative;
       z-index: 3;
@@ -516,33 +510,6 @@
     .slot-mini-btn--primary:hover {
       background: linear-gradient(135deg, rgba(59, 130, 246, 0.85), rgba(37, 99, 235, 0.6));
       border-color: rgba(165, 212, 255, 0.85);
-    }
-
-    .slot-change-badge {
-      position: absolute;
-      bottom: 14px;
-      right: 14px;
-      z-index: 3;
-      opacity: 0;
-      display: inline-flex;
-      align-items: center;
-      pointer-events: none;
-      user-select: none;
-      transition: opacity 0.2s ease, background 0.18s ease, border-color 0.18s ease;
-      font-size: 11px;
-      font-weight: 600;
-      color: #ffffff;
-      background: rgba(8, 17, 36, 0.88);
-      border: 1px solid rgba(138, 194, 255, 0.45);
-      padding: 6px 11px;
-      border-radius: 999px;
-      backdrop-filter: blur(10px);
-      cursor: pointer;
-    }
-
-    .slot-change-badge:hover {
-      background: rgba(37, 99, 235, 0.82);
-      border-color: rgba(165, 212, 255, 0.8);
     }
 
     .slot-badge {
@@ -757,7 +724,6 @@
                     <button type="button" class="slot-mini-btn paste-url-btn">Вставить ссылку</button>
                   </div>
                 </div>
-                <label for="photo-file-1" class="slot-change-badge change-file-btn">Заменить фото</label>
                 <input id="photo-file-1" type="file" class="photo-input" accept="image/*" />
               </div>
             </div>
@@ -803,7 +769,6 @@
                     <button type="button" class="slot-mini-btn paste-url-btn">Вставить ссылку</button>
                   </div>
                 </div>
-                <label for="photo-file-2" class="slot-change-badge change-file-btn">Заменить фото</label>
                 <input id="photo-file-2" type="file" class="photo-input" accept="image/*" />
               </div>
             </div>
@@ -849,7 +814,6 @@
                     <button type="button" class="slot-mini-btn paste-url-btn">Вставить ссылку</button>
                   </div>
                 </div>
-                <label for="photo-file-3" class="slot-change-badge change-file-btn">Заменить фото</label>
                 <input id="photo-file-3" type="file" class="photo-input" accept="image/*" />
               </div>
             </div>
@@ -895,7 +859,6 @@
                     <button type="button" class="slot-mini-btn paste-url-btn">Вставить ссылку</button>
                   </div>
                 </div>
-                <label for="photo-file-4" class="slot-change-badge change-file-btn">Заменить фото</label>
                 <input id="photo-file-4" type="file" class="photo-input" accept="image/*" />
               </div>
             </div>
