@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Авито Карточки" />
+  <meta name="theme-color" content="#04070e" />
+  <title>Авито — Шаблоны карточек приложений (v25)</title>
+  <style>
+    :root {
+      --bg-0: #04070e;
+      --bg-1: #070e1c;
+      --glass-bg: rgba(11, 21, 40, 0.72);
+      --glass-border: rgba(138, 194, 255, 0.22);
+      --glass-highlight: rgba(255, 255, 255, 0.14);
+      --blue-core: #3b82f6;
+      --blue-bright: #75b8ff;
+      --text-main: #f4f8ff;
+      --text-muted: #95abc9;
+      --text-dim: #667c9e;
+
+      --card-pad-x: 28px;
+      --card-pad-top: 26px;
+      --radius-card: 30px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(42, 132, 255, 0.22), transparent 36%),
+        radial-gradient(circle at 85% 80%, rgba(14, 165, 233, 0.16), transparent 42%),
+        linear-gradient(160deg, var(--bg-0) 0%, var(--bg-1) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 28px;
+    }
+
+    .toolbar {
+      max-width: 1520px;
+      margin: 0 auto 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: 22px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(24px) saturate(160%);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45), inset 0 1px 0 var(--glass-highlight);
+    }
+
+    .toolbar-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .toolbar-title strong {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--blue-bright);
+      box-shadow: 0 0 12px var(--blue-bright);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid rgba(148, 198, 255, 0.16);
+      background: rgba(18, 32, 60, 0.65);
+      color: var(--text-muted);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      backdrop-filter: blur(14px);
+    }
+
+    .btn:hover {
+      color: var(--text-main);
+      border-color: rgba(112, 181, 255, 0.42);
+      background: rgba(29, 54, 98, 0.72);
+    }
+
+    .btn.active {
+      color: #ffffff;
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.68), rgba(37, 99, 235, 0.45));
+      border-color: rgba(125, 191, 255, 0.6);
+      box-shadow: 0 0 22px rgba(59, 130, 246, 0.35);
+    }
+
+    .stage-grid {
+      max-width: 1520px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(560px, 1fr));
+      gap: 32px;
+      align-items: start;
+    }
+
+    .stage-grid.single-mode {
+      grid-template-columns: minmax(320px, 1120px);
+      justify-content: center;
+    }
+
+    .stage-grid.single-mode .slide-wrapper:not(.is-selected) {
+      display: none;
+    }
+
+    .slide-wrapper {
+      position: relative;
+      padding: 8px;
+    }
+
+    .crop-mark {
+      position: absolute;
+      pointer-events: none;
+      z-index: 4;
+      opacity: 0.34;
+    }
+
+    .crop-mark.tl {
+      top: 0;
+      left: 0;
+      width: 24px;
+      height: 24px;
+      border-top: 1.5px dashed rgba(148, 198, 255, 0.78);
+      border-left: 1.5px dashed rgba(148, 198, 255, 0.78);
+      border-top-left-radius: 10px;
+    }
+
+    .crop-mark.tr {
+      top: 0;
+      right: 0;
+      width: 24px;
+      height: 24px;
+      border-top: 1.5px dashed rgba(148, 198, 255, 0.78);
+      border-right: 1.5px dashed rgba(148, 198, 255, 0.78);
+      border-top-right-radius: 10px;
+    }
+
+    .crop-mark.bl {
+      bottom: 0;
+      left: 0;
+      width: 24px;
+      height: 24px;
+      border-bottom: 1.5px dashed rgba(148, 198, 255, 0.78);
+      border-left: 1.5px dashed rgba(148, 198, 255, 0.78);
+      border-bottom-left-radius: 10px;
+    }
+
+    .crop-mark.br {
+      bottom: 0;
+      right: 0;
+      width: 24px;
+      height: 24px;
+      border-bottom: 1.5px dashed rgba(148, 198, 255, 0.78);
+      border-right: 1.5px dashed rgba(148, 198, 255, 0.78);
+      border-bottom-right-radius: 10px;
+    }
+
+    .crop-edge-h {
+      position: absolute;
+      left: 32px;
+      right: 32px;
+      height: 0;
+      border-top: 1px dashed rgba(148, 198, 255, 0.16);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .crop-edge-h.top { top: 0; }
+    .crop-edge-h.bottom { bottom: 0; }
+
+    .crop-edge-v {
+      position: absolute;
+      top: 32px;
+      bottom: 32px;
+      width: 0;
+      border-left: 1px dashed rgba(148, 198, 255, 0.16);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .crop-edge-v.left { left: 0; }
+    .crop-edge-v.right { right: 0; }
+
+    .slide-card {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: var(--radius-card);
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 76% 20%, rgba(56, 146, 255, 0.30), transparent 44%),
+        radial-gradient(circle at 18% 84%, rgba(29, 78, 216, 0.24), transparent 48%),
+        linear-gradient(145deg, #050913 0%, #091224 52%, #050a14 100%);
+      border: 1px solid rgba(130, 188, 255, 0.24);
+      box-shadow:
+        0 28px 70px rgba(0, 0, 0, 0.65),
+        0 0 46px rgba(37, 125, 255, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    }
+
+    .glow-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(56px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .glow-orb.a {
+      width: 34%;
+      height: 44%;
+      top: 10%;
+      right: 12%;
+      background: rgba(59, 130, 246, 0.34);
+    }
+
+    .glow-orb.b {
+      width: 28%;
+      height: 36%;
+      bottom: 8%;
+      left: 8%;
+      background: rgba(14, 165, 233, 0.22);
+    }
+
+    .card-content {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-top-bar {
+      padding: var(--card-pad-top) var(--card-pad-x) 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--blue-bright);
+      background: rgba(16, 31, 60, 0.72);
+      border: 1px solid rgba(112, 181, 255, 0.28);
+      backdrop-filter: blur(18px);
+      white-space: nowrap;
+    }
+
+    .slide-num {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-dim);
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+    }
+
+    .horizontal-card-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 14px var(--card-pad-x) 0;
+      gap: 14px;
+    }
+
+    .arch-header h2 {
+      font-size: clamp(19px, 1.95vw, 26px);
+      line-height: 1.15;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+
+    .arch-header p {
+      font-size: clamp(12px, 1.04vw, 13.8px);
+      line-height: 1.44;
+      color: var(--text-muted);
+      margin-top: 6px;
+      max-width: 92%;
+    }
+
+    .arch-slot-wrap {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      padding: 0 10px;
+    }
+
+    .photo-slot.horizontal-arch {
+      position: relative;
+      isolation: isolate;
+      width: 100%;
+      height: 100%;
+      border-radius: 36px 36px 0 0;
+      border: 1.5px dashed rgba(138, 194, 255, 0.48);
+      border-bottom: none;
+      background:
+        linear-gradient(170deg, rgba(16, 32, 64, 0.62), rgba(7, 15, 31, 0.80));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 0 32px rgba(59, 130, 246, 0.11);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      text-align: center;
+      padding: 18px;
+      color: var(--text-muted);
+      cursor: pointer;
+      overflow: hidden;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .vertical-card-body {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+      grid-template-rows: minmax(0, 1fr);
+      gap: 20px;
+      padding: 18px var(--card-pad-x) 0;
+      align-items: stretch;
+    }
+
+    .vertical-text-aligned {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      padding-top: 6px;
+      gap: 12px;
+    }
+
+    .vertical-text-aligned h2 {
+      font-size: clamp(20px, 2vw, 27px);
+      line-height: 1.15;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+
+    .vertical-text-aligned p {
+      font-size: clamp(12.2px, 1.06vw, 14.2px);
+      line-height: 1.48;
+      color: var(--text-muted);
+    }
+
+    .vertical-slot-col {
+      min-height: 0;
+      height: 100%;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+    }
+
+    .photo-slot.vertical-arch {
+      position: relative;
+      isolation: isolate;
+      width: 100%;
+      max-width: 300px;
+      height: 100%;
+      border-radius: 38px 38px 0 0;
+      border: 1.5px dashed rgba(138, 194, 255, 0.5);
+      border-bottom: none;
+      background:
+        linear-gradient(175deg, rgba(17, 34, 68, 0.68), rgba(7, 15, 31, 0.82));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 0 34px rgba(59, 130, 246, 0.12);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+      padding: 18px;
+      color: var(--text-muted);
+      cursor: pointer;
+      overflow: hidden;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .photo-slot:hover,
+    .photo-slot.drag-over {
+      border-color: rgba(125, 191, 255, 0.85);
+      background: linear-gradient(170deg, rgba(24, 48, 94, 0.74), rgba(10, 21, 44, 0.88));
+    }
+
+    .photo-slot {
+      min-height: 170px;
+    }
+
+    .photo-slot.has-image {
+      border-style: solid;
+      border-color: rgba(138, 194, 255, 0.55);
+      background: #071226;
+    }
+
+    .photo-slot img.slot-preview-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      border-radius: inherit;
+      z-index: 2;
+      display: none;
+    }
+
+    .photo-slot.has-image img.slot-preview-img {
+      display: block;
+    }
+
+    .photo-slot.has-image .slot-placeholder-ui {
+      display: none;
+      pointer-events: none;
+    }
+
+    .photo-slot.has-image .slot-change-badge {
+      opacity: 1;
+      pointer-events: auto;
+      z-index: 5;
+    }
+
+    .slot-placeholder-ui {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      transition: opacity 0.2s ease;
+    }
+
+    .slot-action-row {
+      margin-top: 4px;
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .slot-mini-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      line-height: 1.2;
+      text-decoration: none;
+      user-select: none;
+      border: 1px solid rgba(138, 194, 255, 0.36);
+      background: rgba(14, 28, 56, 0.88);
+      color: #e6f2ff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .slot-mini-btn:hover {
+      background: rgba(37, 99, 235, 0.65);
+      border-color: rgba(138, 194, 255, 0.75);
+    }
+
+    .slot-mini-btn--primary {
+      border-color: rgba(138, 194, 255, 0.5);
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.65), rgba(37, 99, 235, 0.42));
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.28);
+    }
+
+    .slot-mini-btn--primary:hover {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.85), rgba(37, 99, 235, 0.6));
+      border-color: rgba(165, 212, 255, 0.85);
+    }
+
+    .slot-change-badge {
+      position: absolute;
+      bottom: 14px;
+      right: 14px;
+      z-index: 3;
+      opacity: 0;
+      display: inline-flex;
+      align-items: center;
+      pointer-events: none;
+      user-select: none;
+      transition: opacity 0.2s ease, background 0.18s ease, border-color 0.18s ease;
+      font-size: 11px;
+      font-weight: 600;
+      color: #ffffff;
+      background: rgba(8, 17, 36, 0.88);
+      border: 1px solid rgba(138, 194, 255, 0.45);
+      padding: 6px 11px;
+      border-radius: 999px;
+      backdrop-filter: blur(10px);
+      cursor: pointer;
+    }
+
+    .slot-change-badge:hover {
+      background: rgba(37, 99, 235, 0.82);
+      border-color: rgba(165, 212, 255, 0.8);
+    }
+
+    .slot-badge {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--blue-bright);
+      background: rgba(59, 130, 246, 0.16);
+      border: 1px solid rgba(112, 181, 255, 0.28);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .slot-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .slot-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      max-width: 230px;
+      line-height: 1.38;
+    }
+
+    .value-card-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 18px 34px 32px;
+      gap: 22px;
+    }
+
+    .value-main-title h2 {
+      font-size: clamp(19px, 1.8vw, 24px);
+      line-height: 1.2;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+
+    .value-main-title p {
+      font-size: clamp(11.5px, 0.96vw, 13px);
+      line-height: 1.5;
+      color: var(--text-muted);
+      margin-top: 7px;
+      max-width: 90%;
+    }
+
+    .value-points {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .value-box {
+      border-radius: 22px;
+      padding: 20px 18px;
+      background: linear-gradient(160deg, rgba(16, 31, 62, 0.62), rgba(8, 17, 36, 0.80));
+      border: 1px solid rgba(130, 188, 255, 0.20);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.11);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .value-tag {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--blue-bright);
+    }
+
+    .value-box h3 {
+      font-size: clamp(13px, 1.05vw, 14.5px);
+      line-height: 1.3;
+      font-weight: 650;
+      color: var(--text-main);
+    }
+
+    .timeframe-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: clamp(11.5px, 0.98vw, 13px);
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: #e6f2ff;
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.48), rgba(37, 99, 235, 0.28));
+      border: 1px solid rgba(138, 194, 255, 0.55);
+      box-shadow: 0 0 16px rgba(59, 130, 246, 0.28);
+    }
+
+    .value-box p {
+      font-size: clamp(11px, 0.9vw, 12.2px);
+      line-height: 1.52;
+      color: var(--text-muted);
+    }
+
+    .photo-input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    @media (max-width: 720px) {
+      :root {
+        --card-pad-x: 18px;
+        --card-pad-top: 18px;
+      }
+      body {
+        padding: 14px;
+      }
+      .stage-grid {
+        grid-template-columns: 1fr;
+      }
+      .slide-card {
+        border-radius: 20px;
+      }
+      .vertical-card-body {
+        grid-template-columns: 1fr 0.92fr;
+        gap: 12px;
+      }
+      .value-card-body {
+        padding: 14px 18px 20px;
+        gap: 14px;
+      }
+      .value-points {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="toolbar-title">
+      <span class="status-dot"></span>
+      <div>
+        <strong>Авито · Карточки приложений (v25, 4:3)</strong> — <span id="statusMessage">нажмите «Прикрепить файл» в слоте, перетащите файл или вставьте через Ctrl+V / Cmd+V</span>
+      </div>
+    </div>
+    <div class="controls" id="controls">
+      <button class="btn active" data-mode="grid">Все 5 карточек</button>
+      <button class="btn" data-slide="1">1. Веб-приложение (гор.)</button>
+      <button class="btn" data-slide="2">2. Для собак (верт.)</button>
+      <button class="btn" data-slide="3">3. Вишлист (верт.)</button>
+      <button class="btn" data-slide="4">4. Планер (гор.)</button>
+      <button class="btn" data-slide="5">5. Идеи, сроки и подарок</button>
+      <button class="btn" id="downloadHtmlBtn" type="button">Скачать HTML с фото</button>
+    </div>
+  </div>
+
+  
+  <div id="urlInsertBar" style="display:none; max-width:1520px; margin:0 auto 20px; padding:12px 18px; border-radius:18px; background:rgba(13,26,52,0.92); border:1px solid rgba(138,194,255,0.35); gap:10px; align-items:center; flex-wrap:wrap;">
+    <span style="font-size:13px; color:#cfe4ff;">Слот №<strong id="targetSlotLabel">1</strong>:</span>
+    <input id="inlineUrlInput" type="text" placeholder="Вставьте ссылку на картинку (https://... или data:image/...)" style="flex:1; min-width:240px; padding:8px 12px; border-radius:10px; border:1px solid rgba(138,194,255,0.35); background:rgba(5,12,26,0.9); color:#fff; font-size:13px;" />
+    <button id="applyInlineUrlBtn" class="btn active" type="button">Вставить фото</button>
+    <button id="cancelInlineUrlBtn" class="btn" type="button">Отмена</button>
+  </div>
+
+  <main class="stage-grid" id="stageGrid">
+    <!-- CARD 1 -->
+    <div class="slide-wrapper is-selected" data-card="1">
+      <span class="crop-mark tl"></span>
+      <span class="crop-mark tr"></span>
+      <span class="crop-mark bl"></span>
+      <span class="crop-mark br"></span>
+      <span class="crop-edge-h top"></span>
+      <span class="crop-edge-h bottom"></span>
+      <span class="crop-edge-v left"></span>
+      <span class="crop-edge-v right"></span>
+
+      <article class="slide-card">
+        <div class="glow-orb a"></div>
+        <div class="glow-orb b"></div>
+        <div class="card-content">
+          <div class="card-top-bar">
+            <span class="pill">✦ Веб-приложение</span>
+            <span class="slide-num">01 / 05</span>
+          </div>
+
+          <div class="horizontal-card-body">
+            <div class="arch-header">
+              <h2>Рабочее веб-приложение для задач и&nbsp;проектов</h2>
+              <p>Удобный интерфейс для организации дел, заметок и&nbsp;этапов работы в&nbsp;одном окне браузера.</p>
+            </div>
+            <div class="arch-slot-wrap">
+              <div class="photo-slot horizontal-arch" data-slot="1" tabindex="0" role="button" aria-label="Загрузить горизонтальное фото для карточки 1">
+                <img class="slot-preview-img" alt="Превью веб-приложения" />
+                <div class="slot-placeholder-ui">
+                  <span class="slot-badge">Горизонтальное фото</span>
+                  <div class="slot-title">Перетащите фото сюда или выберите файл</div>
+                  <div class="slot-sub">Скриншот или превью приложения в&nbsp;горизонтальном формате</div>
+                  <div class="slot-action-row">
+                    <label for="photo-file-1" class="slot-mini-btn slot-mini-btn--primary pick-file-btn">Прикрепить файл</label>
+                    <button type="button" class="slot-mini-btn paste-url-btn">Вставить ссылку</button>
+                  </div>
+                </div>
+                <label for="photo-file-1" class="slot-change-badge change-file-btn">Заменить фото</label>
+                <input id="photo-file-1" type="file" class="photo-input" accept="image/*" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <!-- CARD 2 -->
+    <div class="slide-wrapper is-selected" data-card="2">
+      <span class="crop-mark tl"></span>
+      <span class="crop-mark tr"></span>
+      <span class="crop-mark bl"></span>
+      <span class="crop-mark br"></span>
+      <span class="crop-edge-h top"></span>
+      <span class="crop-edge-h bottom"></span>
+      <span class="crop-edge-v left"></span>
+      <span class="crop-edge-v right"></span>
+
+      <article class="slide-card">
+        <div class="glow-orb a"></div>
+        <div class="glow-orb b"></div>
+        <div class="card-content">
+          <div class="card-top-bar">
+            <span class="pill">◈ Для владельцев собак</span>
+            <span class="slide-num">02 / 05</span>
+          </div>
+
+          <div class="vertical-card-body">
+            <div class="vertical-text-aligned">
+              <h2>Приложение для ухода и&nbsp;режима собаки</h2>
+              <p>Профиль питомца, показатели здоровья, график прививок, прогулок и&nbsp;важных напоминаний под рукой.</p>
+            </div>
+            <div class="vertical-slot-col">
+              <div class="photo-slot vertical-arch" data-slot="2" tabindex="0" role="button" aria-label="Загрузить вертикальное фото для приложения собак">
+                <img class="slot-preview-img" alt="Превью приложения для собак" />
+                <div class="slot-placeholder-ui">
+                  <span class="slot-badge">Вертикальное фото</span>
+                  <div class="slot-title">Перетащите фото или выберите файл</div>
+                  <div class="slot-sub">Вертикальный экран приложения для собак</div>
+                  <div class="slot-action-row">
+                    <label for="photo-file-2" class="slot-mini-btn slot-mini-btn--primary pick-file-btn">Прикрепить файл</label>
+                    <button type="button" class="slot-mini-btn paste-url-btn">Вставить ссылку</button>
+                  </div>
+                </div>
+                <label for="photo-file-2" class="slot-change-badge change-file-btn">Заменить фото</label>
+                <input id="photo-file-2" type="file" class="photo-input" accept="image/*" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <!-- CARD 3 -->
+    <div class="slide-wrapper is-selected" data-card="3">
+      <span class="crop-mark tl"></span>
+      <span class="crop-mark tr"></span>
+      <span class="crop-mark bl"></span>
+      <span class="crop-mark br"></span>
+      <span class="crop-edge-h top"></span>
+      <span class="crop-edge-h bottom"></span>
+      <span class="crop-edge-v left"></span>
+      <span class="crop-edge-v right"></span>
+
+      <article class="slide-card">
+        <div class="glow-orb a"></div>
+        <div class="glow-orb b"></div>
+        <div class="card-content">
+          <div class="card-top-bar">
+            <span class="pill">◫ Идеи и подарки</span>
+            <span class="slide-num">03 / 05</span>
+          </div>
+
+          <div class="vertical-card-body">
+            <div class="vertical-text-aligned">
+              <h2>Приложение вишлистов для праздников и&nbsp;событий</h2>
+              <p>Аккуратный список желаний с&nbsp;поводами, описаниями и&nbsp;пометками, чтобы важные идеи не&nbsp;терялись.</p>
+            </div>
+            <div class="vertical-slot-col">
+              <div class="photo-slot vertical-arch" data-slot="3" tabindex="0" role="button" aria-label="Загрузить вертикальное фото для вишлиста">
+                <img class="slot-preview-img" alt="Превью вишлиста" />
+                <div class="slot-placeholder-ui">
+                  <span class="slot-badge">Вертикальное фото</span>
+                  <div class="slot-title">Перетащите фото или выберите файл</div>
+                  <div class="slot-sub">Вертикальный экран вишлиста</div>
+                  <div class="slot-action-row">
+                    <label for="photo-file-3" class="slot-mini-btn slot-mini-btn--primary pick-file-btn">Прикрепить файл</label>
+                    <button type="button" class="slot-mini-btn paste-url-btn">Вставить ссылку</button>
+                  </div>
+                </div>
+                <label for="photo-file-3" class="slot-change-badge change-file-btn">Заменить фото</label>
+                <input id="photo-file-3" type="file" class="photo-input" accept="image/*" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <!-- CARD 4 -->
+    <div class="slide-wrapper is-selected" data-card="4">
+      <span class="crop-mark tl"></span>
+      <span class="crop-mark tr"></span>
+      <span class="crop-mark bl"></span>
+      <span class="crop-mark br"></span>
+      <span class="crop-edge-h top"></span>
+      <span class="crop-edge-h bottom"></span>
+      <span class="crop-edge-v left"></span>
+      <span class="crop-edge-v right"></span>
+
+      <article class="slide-card">
+        <div class="glow-orb a"></div>
+        <div class="glow-orb b"></div>
+        <div class="card-content">
+          <div class="card-top-bar">
+            <span class="pill">✦ Ежедневный ритм</span>
+            <span class="slide-num">04 / 05</span>
+          </div>
+
+          <div class="horizontal-card-body">
+            <div class="arch-header">
+              <h2>Планер задач на&nbsp;день и&nbsp;неделю</h2>
+              <p>Спокойное планирование дел без лишнего шума с&nbsp;фокусом на&nbsp;главных шагах и&nbsp;прогрессе дня.</p>
+            </div>
+            <div class="arch-slot-wrap">
+              <div class="photo-slot horizontal-arch" data-slot="4" tabindex="0" role="button" aria-label="Загрузить горизонтальное фото для планера">
+                <img class="slot-preview-img" alt="Превью планера" />
+                <div class="slot-placeholder-ui">
+                  <span class="slot-badge">Горизонтальное фото</span>
+                  <div class="slot-title">Перетащите фото сюда или выберите файл</div>
+                  <div class="slot-sub">Скриншот или превью планера в&nbsp;горизонтальном формате</div>
+                  <div class="slot-action-row">
+                    <label for="photo-file-4" class="slot-mini-btn slot-mini-btn--primary pick-file-btn">Прикрепить файл</label>
+                    <button type="button" class="slot-mini-btn paste-url-btn">Вставить ссылку</button>
+                  </div>
+                </div>
+                <label for="photo-file-4" class="slot-change-badge change-file-btn">Заменить фото</label>
+                <input id="photo-file-4" type="file" class="photo-input" accept="image/*" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <!-- CARD 5 -->
+    <div class="slide-wrapper is-selected" data-card="5">
+      <span class="crop-mark tl"></span>
+      <span class="crop-mark tr"></span>
+      <span class="crop-mark bl"></span>
+      <span class="crop-mark br"></span>
+      <span class="crop-edge-h top"></span>
+      <span class="crop-edge-h bottom"></span>
+      <span class="crop-edge-v left"></span>
+      <span class="crop-edge-v right"></span>
+
+      <article class="slide-card">
+        <div class="glow-orb a"></div>
+        <div class="glow-orb b"></div>
+        <div class="card-content">
+          <div class="card-top-bar">
+            <span class="pill">✦ Индивидуальный формат</span>
+            <span class="slide-num">05 / 05</span>
+          </div>
+
+          <div class="value-card-body">
+            <div class="value-main-title">
+              <h2>Личное приложение под ваши задачи и&nbsp;события</h2>
+              <p>От задумки до&nbsp;готового рабочего инструмента&nbsp;&mdash; без шаблонной перегрузки и&nbsp;долгого ожидания.</p>
+            </div>
+
+            <div class="value-points">
+              <div class="value-box">
+                <span class="value-tag">Подарок</span>
+                <h3>Идеальный подарок для близких</h3>
+                <p>Персональное приложение под интересы, дату, хобби или семейное событие.</p>
+              </div>
+
+              <div class="value-box">
+                <span class="value-tag">Сроки</span>
+                <h3>Быстрые сроки</h3>
+                <span class="timeframe-pill">1&ndash;3&nbsp;дня</span>
+                <p>Оперативно собираем и&nbsp;доводим до&nbsp;рабочего результата, чтобы вы могли сразу пользоваться.</p>
+              </div>
+
+              <div class="value-box">
+                <span class="value-tag">Идеи</span>
+                <h3>Воплощение ваших идей в&nbsp;жизнь</h3>
+                <p>Отличный способ превратить заметки, задумки и&nbsp;личные сценарии в&nbsp;удобный продукт.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <script>
+    const stageGrid = document.getElementById('stageGrid');
+    const buttons = Array.from(document.querySelectorAll('#controls .btn[data-mode], #controls .btn[data-slide]'));
+    const wrappers = Array.from(document.querySelectorAll('.slide-wrapper'));
+    const statusMessageEl = document.getElementById('statusMessage');
+    let activeSlot = document.querySelector('.photo-slot');
+
+    function showFeedback(msg) {
+      if (!statusMessageEl) return;
+      statusMessageEl.textContent = msg;
+    }
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        buttons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        const mode = btn.dataset.mode;
+        const slideNum = btn.dataset.slide;
+
+        if (mode === 'grid') {
+          stageGrid.classList.remove('single-mode');
+          wrappers.forEach((w) => w.classList.add('is-selected'));
+        } else {
+          stageGrid.classList.add('single-mode');
+          wrappers.forEach((w) => {
+            w.classList.toggle('is-selected', w.dataset.card === slideNum);
+          });
+        }
+      });
+    });
+
+    function applyPhotoToSlot(slot, srcUrl, successMsg) {
+      if (!slot || !srcUrl) return;
+      const img = slot.querySelector('img.slot-preview-img');
+      if (!img) return;
+
+      const slotNum = slot.dataset.slot || '';
+      const seq = String((Number(slot.dataset.loadSeq || 0)) + 1);
+      slot.dataset.loadSeq = seq;
+
+      const probe = new Image();
+      probe.onload = () => {
+        if (slot.dataset.loadSeq !== seq) return;
+        img.src = srcUrl;
+        slot.style.backgroundImage = '';
+        slot.classList.add('has-image');
+        showFeedback(successMsg || ('Фото загружено в карточку №' + slotNum));
+      };
+      probe.onerror = () => {
+        if (slot.dataset.loadSeq !== seq) return;
+        showFeedback('Не удалось отобразить изображение в карточке №' + slotNum + ' — проверьте файл (PNG/JPG/WebP) или ссылку');
+      };
+      probe.src = srcUrl;
+    }
+
+    function loadFileIntoSlot(slot, file) {
+      if (!slot || !file) return;
+      const slotNum = slot.dataset.slot || '';
+      const fileName = file.name || 'фото';
+      showFeedback('Загружаю «' + fileName + '» в карточку №' + slotNum + '...');
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        if (e.target && typeof e.target.result === 'string' && e.target.result.startsWith('data:')) {
+          applyPhotoToSlot(slot, e.target.result, 'Фото «' + (file.name || 'изображение') + '» загружено в карточку №' + slotNum);
+        }
+      };
+      reader.onerror = () => {
+        showFeedback('Не удалось прочитать файл для карточки №' + slotNum);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    document.querySelectorAll('.photo-slot').forEach((slot) => {
+      const input = slot.querySelector('.photo-input');
+      const urlBtn = slot.querySelector('.paste-url-btn');
+
+      slot.addEventListener('click', (e) => {
+        activeSlot = slot;
+        if (e.target.closest('button, label, input')) return;
+        if (input) input.click();
+      });
+
+      slot.addEventListener('keydown', (e) => {
+        if (e.target !== slot) return;
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          activeSlot = slot;
+          if (input) input.click();
+        }
+      });
+
+      if (input) {
+        input.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (file) {
+            activeSlot = slot;
+            loadFileIntoSlot(slot, file);
+            input.value = '';
+          }
+        });
+      }
+
+      if (urlBtn) {
+        urlBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          activeSlot = slot;
+          const bar = document.getElementById('urlInsertBar');
+          const label = document.getElementById('targetSlotLabel');
+          const inp = document.getElementById('inlineUrlInput');
+          if (label) label.textContent = slot.dataset.slot || '1';
+          if (bar) bar.style.display = 'flex';
+          if (inp) {
+            inp.value = '';
+            inp.focus();
+          }
+        });
+      }
+
+      slot.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        activeSlot = slot;
+        slot.classList.add('drag-over');
+      });
+
+      slot.addEventListener('dragleave', (e) => {
+        if (!slot.contains(e.relatedTarget)) {
+          slot.classList.remove('drag-over');
+        }
+      });
+
+      slot.addEventListener('drop', (e) => {
+        e.preventDefault();
+        activeSlot = slot;
+        slot.classList.remove('drag-over');
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+          loadFileIntoSlot(slot, e.dataTransfer.files[0]);
+        }
+      });
+    });
+
+    document.addEventListener('paste', (e) => {
+      if (e.target && e.target.closest('input, textarea')) return;
+      const cd = e.clipboardData;
+      if (!cd || !activeSlot) return;
+
+      if (cd.items) {
+        for (const item of cd.items) {
+          if (item.type && item.type.startsWith('image/')) {
+            const file = item.getAsFile();
+            if (file) {
+              loadFileIntoSlot(activeSlot, file);
+              e.preventDefault();
+              return;
+            }
+          }
+        }
+      }
+
+      const text = cd.getData ? cd.getData('text/plain').trim() : '';
+      if (text && (text.startsWith('data:image/') || /^https?:\/\//i.test(text))) {
+        applyPhotoToSlot(
+          activeSlot,
+          text,
+          'Изображение по ссылке вставлено в карточку №' + (activeSlot.dataset.slot || '')
+        );
+        e.preventDefault();
+      }
+    });
+
+    const urlInsertBar = document.getElementById('urlInsertBar');
+    const inlineUrlInput = document.getElementById('inlineUrlInput');
+    const applyInlineUrlBtn = document.getElementById('applyInlineUrlBtn');
+    const cancelInlineUrlBtn = document.getElementById('cancelInlineUrlBtn');
+
+    function applyInlineUrl() {
+      if (!inlineUrlInput || !activeSlot) return;
+      const val = inlineUrlInput.value.trim();
+      if (!val) return;
+      applyPhotoToSlot(
+        activeSlot,
+        val,
+        'Фото по ссылке загружено в карточку №' + (activeSlot.dataset.slot || '')
+      );
+      if (urlInsertBar) urlInsertBar.style.display = 'none';
+    }
+
+    if (applyInlineUrlBtn) {
+      applyInlineUrlBtn.addEventListener('click', applyInlineUrl);
+    }
+
+    if (inlineUrlInput) {
+      inlineUrlInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          applyInlineUrl();
+        } else if (e.key === 'Escape' && urlInsertBar) {
+          urlInsertBar.style.display = 'none';
+        }
+      });
+    }
+
+    if (cancelInlineUrlBtn && urlInsertBar) {
+      cancelInlineUrlBtn.addEventListener('click', () => {
+        urlInsertBar.style.display = 'none';
+      });
+    }
+
+    document.getElementById('downloadHtmlBtn').addEventListener('click', () => {
+      const clone = document.documentElement.cloneNode(true);
+      const cloneBar = clone.querySelector('#urlInsertBar');
+      if (cloneBar) cloneBar.style.display = 'none';
+
+      clone.querySelectorAll('.photo-slot').forEach((slot) => {
+        slot.classList.remove('drag-over');
+        slot.removeAttribute('data-load-seq');
+        const img = slot.querySelector('img.slot-preview-img');
+        const src = img ? img.getAttribute('src') : null;
+        if (img && src) {
+          img.setAttribute('src', src);
+        }
+        const inp = slot.querySelector('.photo-input');
+        if (inp) {
+          inp.value = '';
+          inp.removeAttribute('value');
+        }
+      });
+
+      const blob = new Blob(['<!DOCTYPE html>\n' + clone.outerHTML], { type: 'text/html;charset=utf-8' });
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = 'avito-cards-with-photos.html';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+    });
+  </script>
+</body>
+</html>
