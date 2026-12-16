@@ -925,6 +925,7 @@
     const wrappers = Array.from(document.querySelectorAll('.slide-wrapper'));
     const statusMessageEl = document.getElementById('statusMessage');
     let activeSlot = document.querySelector('.photo-slot');
+    let urlTargetSlot = null;
 
     function showFeedback(msg) {
       if (!statusMessageEl) return;
@@ -1028,6 +1029,7 @@
           e.preventDefault();
           e.stopPropagation();
           activeSlot = slot;
+          urlTargetSlot = slot;
           const bar = document.getElementById('urlInsertBar');
           const label = document.getElementById('targetSlotLabel');
           const inp = document.getElementById('inlineUrlInput');
@@ -1096,16 +1098,22 @@
     const applyInlineUrlBtn = document.getElementById('applyInlineUrlBtn');
     const cancelInlineUrlBtn = document.getElementById('cancelInlineUrlBtn');
 
+    function closeUrlInsertBar() {
+      urlTargetSlot = null;
+      if (urlInsertBar) urlInsertBar.style.display = 'none';
+    }
+
     function applyInlineUrl() {
-      if (!inlineUrlInput || !activeSlot) return;
+      const target = urlTargetSlot;
+      if (!inlineUrlInput || !target) return;
       const val = inlineUrlInput.value.trim();
       if (!val) return;
       applyPhotoToSlot(
-        activeSlot,
+        target,
         val,
-        'Фото по ссылке загружено в карточку №' + (activeSlot.dataset.slot || '')
+        'Фото по ссылке загружено в карточку №' + (target.dataset.slot || '')
       );
-      if (urlInsertBar) urlInsertBar.style.display = 'none';
+      closeUrlInsertBar();
     }
 
     if (applyInlineUrlBtn) {
@@ -1117,16 +1125,14 @@
         if (e.key === 'Enter') {
           e.preventDefault();
           applyInlineUrl();
-        } else if (e.key === 'Escape' && urlInsertBar) {
-          urlInsertBar.style.display = 'none';
+        } else if (e.key === 'Escape') {
+          closeUrlInsertBar();
         }
       });
     }
 
     if (cancelInlineUrlBtn && urlInsertBar) {
-      cancelInlineUrlBtn.addEventListener('click', () => {
-        urlInsertBar.style.display = 'none';
-      });
+      cancelInlineUrlBtn.addEventListener('click', closeUrlInsertBar);
     }
 
     document.getElementById('downloadHtmlBtn').addEventListener('click', () => {
